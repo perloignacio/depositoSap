@@ -6,6 +6,7 @@ import { MatSort } from '@angular/material/sort';
 import { Zkit } from '@app/models/zkit';
 import { ZkitService } from '@app/services/zkit.service';
 import Swal from 'sweetalert2';
+import { Router } from '@angular/router';
 
 interface ProductoConCantidad {
   producto: Zkit;
@@ -23,33 +24,62 @@ export class ZkitArmadoComponent implements AfterViewInit {
   displayedColumns: string[] = [];
   esPadre = false;
   cargandoPagina=false;
+  centro:string ="";
+  almacen:string ="";
+  zkitStock: string ="";
   altas: { [codigo: string]: number } = {};
   bajas: { [codigo: string]: number } = {};
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(private route: ActivatedRoute, private zkitService: ZkitService) {
+  constructor(private route: ActivatedRoute, private zkitService: ZkitService, private router: Router,) {
     const familiaId = this.route.snapshot.paramMap.get('id');
+    this.centro = this.route.snapshot.queryParamMap.get('centro');
+    this.almacen = this.route.snapshot.queryParamMap.get('almacen');
+    this.zkitStock = this.route.snapshot.queryParamMap.get('zkitStock');
+    
     if (familiaId) {
       this.cargandoPagina = true;
-      this.zkitService.getProductosByFamilias(familiaId).subscribe({
-        next: (productos: Zkit[]) => {
-          this.cargandoPagina = false;
-          this.productosFamilia = productos;
-          this.dataSource.data = productos;
-          if (productos.length > 0 && productos[0].soloPadre === 'SI') {
+      if(this.zkitStock === "1"){
+        this.zkitService.getProductosByFamiliasCentroAlmacen(familiaId, this.centro, this.almacen).subscribe({
+          next: (productos: Zkit[]) => {
+            this.cargandoPagina = false;
+            const prodGrilla = productos.filter((p)=>p.tipo !== 'PADRE');
+            this.productosFamilia = productos;
+            this.dataSource.data = prodGrilla;
             this.esPadre = true;
-            this.displayedColumns = ['codigo', 'descripcion', 'medida', 'existencias', 'altas'];
-          } else {
-            this.displayedColumns = ['codigo', 'descripcion', 'medida', 'existencias',  'altas', 'bajas'];
+            this.displayedColumns = ['codigo', 'descripcion', 'medida', 'existencias', 'bajas'];
+              
+          },
+          error: (err) => {
+            console.error(err);
           }
-          
-        },
-        error: (err) => {
-          console.error(err);
-        }
-      });
+        });
+      }else{
+        this.zkitService.getProductosByFamilias(familiaId).subscribe({
+          next: (productos: Zkit[]) => {
+            this.cargandoPagina = false;
+            const prodGrilla = productos.filter((p)=>p.tipo !== 'PADRE');
+            this.productosFamilia = productos;
+            this.dataSource.data = prodGrilla;
+            
+              if (productos.length > 0 && productos[0].soloPadre === 'SI') {
+                this.esPadre = true;
+                this.displayedColumns = ['codigo', 'descripcion', 'medida', 'existencias', 'altas'];
+              } else {
+                this.displayedColumns = ['codigo', 'descripcion', 'medida', 'existencias',  'altas', 'bajas'];
+              }
+            
+            
+            
+          },
+          error: (err) => {
+            console.error(err);
+          }
+        });
+      }
+      
     }
   }
 
@@ -138,7 +168,9 @@ getDiferencia(): number {
         if (producto) {
           body.push({
             idProducto: producto.idProducto,
-            cantidad: this.altas[codigo]
+            cantidad: this.altas[codigo],
+            centro: this.centro,
+            almacen: this.almacen
           });
         }
       }
@@ -150,40 +182,81 @@ getDiferencia(): number {
         if (producto) {
           body.push({
             idProducto: producto.idProducto,
-            cantidad: this.bajas[codigo]
+            cantidad: this.bajas[codigo],
+            centro: this.centro,
+            almacen: this.almacen
           });
         }
       }
     }
 
-    this.zkitService.generarMovimientoZkit(body).subscribe({
+    if(this.zkitStock !=="1"){
+        this.zkitService.generarMovimientoZkit(body).subscribe({
+        
+        next: (res) => {
+          
+          Swal.fire({
+            icon: 'success',
+            title: 'Movimiento generado con éxito',
+            showConfirmButton: true,
+            timer: 2000
+          });
+          this.altas = {};
+          this.bajas = {};
+          this.dataSource.data = this.productosFamilia;
+          this.cargandoPagina = false;
+          this.router.navigate(['/zkit']);
+        },
+        error: (err) => {
+          console.error(err);
+          const msg =
+            err?.error?.Message ||
+            err?.error?.message ||
+            err?.Message ||
+            err?.message ||
+            JSON.stringify(err);
+          Swal.fire({
+            icon: 'error',
+            title: 'Error al generar el movimiento',
+            text: msg
+          });
+        }
+      });
+    }else{
       
-      next: (res) => {
-        this.cargandoPagina = true;
-        Swal.fire({
-          icon: 'success',
-          title: 'Movimiento generado con éxito',
-          showConfirmButton: true,
-          timer: 2000
-        });
-        this.altas = {};
-        this.bajas = {};
-        this.dataSource.data = this.productosFamilia;
-      },
-      error: (err) => {
-        console.error(err);
-        const msg =
-          err?.error?.Message ||
-          err?.error?.message ||
-          err?.Message ||
-          err?.message ||
-          JSON.stringify(err);
-        Swal.fire({
-          icon: 'error',
-          title: 'Error al generar el movimiento',
-          text: msg
-        });
-      }
-    });
+      this.zkitService.generarMovimientoZkitHijos(body).subscribe({
+        
+        next: (res) => {
+          
+          Swal.fire({
+            icon: 'success',
+            title: 'Movimiento generado con éxito',
+            showConfirmButton: true,
+            timer: 2000
+          });
+          this.altas = {};
+          this.bajas = {};
+          this.dataSource.data = this.productosFamilia;
+          this.cargandoPagina = false;
+          this.router.navigate(['/zkitStock']);
+         
+        },
+        error: (err) => {
+          console.error(err);
+          const msg =
+            err?.error?.Message ||
+            err?.error?.message ||
+            err?.Message ||
+            err?.message ||
+            JSON.stringify(err);
+          Swal.fire({
+            icon: 'error',
+            title: 'Error al generar el movimiento',
+            text: msg
+          });
+        }
+      });
+    }
+    
   }
 }

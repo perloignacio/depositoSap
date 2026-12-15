@@ -30,6 +30,8 @@ import { SweetAlert2Module } from '@sweetalert2/ngx-sweetalert2';
 import { ZkitComponent } from './components/zkit/zkit.component';
 import { ZkitArmadoComponent } from './components/zkit-armado/zkit-armado.component';
 import { ParcialesComponent } from './components/parciales/parciales.component';
+import { ZkitStockComponent } from './components/zkit-stock/zkit-stock.component';
+
 @NgModule({
   imports: [
     FormsModule,
@@ -63,7 +65,8 @@ declarations: [
     ZkitComponent,
     ZkitArmadoComponent,
     ParcialesComponent,
-
+    ZkitComponent,
+    ZkitStockComponent
 ],
 providers: [
     { provide: HTTP_INTERCEPTORS, useClass: JwtInterceptor, multi: true },

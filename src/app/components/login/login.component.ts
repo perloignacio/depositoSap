@@ -62,8 +62,12 @@ export class LoginComponent implements OnInit {
           .pipe(first())
           .subscribe(
               data => {
-
-                  this.router.navigate(["/balanza"]);
+                    if(data.RolDeposito === "zkitStock"){
+                        this.router.navigate(["/zkitStock"]);
+                    }else{
+                        this.router.navigate(["/balanza"]);
+                    }
+                  
                   this.svcShared.cssLogin="";
               },
               error => {

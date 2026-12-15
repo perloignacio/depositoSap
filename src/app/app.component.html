@@ -103,7 +103,7 @@
           </div>
           <div class="scrollbar-sidebar" *ngIf="this.svcShared.cssLogin==''">
               <div class="app-sidebar__inner">
-                  <ul class="vertical-nav-menu">
+                  <ul class="vertical-nav-menu" *ngIf = "this.authenticationService.currentUserValue.RolDeposito !== 'zkitStock'">
                       <li class="app-sidebar__heading">MENÚ</li>
                       <li>
                           <a routerLink='viajes' class="">
@@ -139,6 +139,24 @@
                         <a [routerLink]="'zkit'" class="">
                           <i class="metismenu-icon pe-7s-tools"></i>
                             Zkit
+                        </a>
+                      </li>
+                      <li>
+                        <a (click)="logout()" class="">
+                          <i class="metismenu-icon pe-7s-close"></i>
+                            Salir
+                        </a>
+                      </li>
+
+
+                  </ul>
+                  <ul class="vertical-nav-menu" *ngIf = "this.authenticationService.currentUserValue.RolDeposito === 'zkitStock'">
+                      <li class="app-sidebar__heading">MENÚ</li>
+                      
+                      <li>
+                        <a [routerLink]="'zkitStock'" class="">
+                          <i class="metismenu-icon pe-7s-tools"></i>
+                            Zkit Stock
                         </a>
                       </li>
                       <li>

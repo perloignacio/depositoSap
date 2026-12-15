@@ -11,6 +11,7 @@ import { ImprimirComponent } from './components/imprimir/imprimir.component';
 import { BalanzaComponent } from './components/balanza/balanza.component';
 import { ZkitComponent } from './components/zkit/zkit.component';
 import { ZkitArmadoComponent } from './components/zkit-armado/zkit-armado.component';
+import { ZkitStockComponent } from './components/zkit-stock/zkit-stock.component';
 
 const routes: Routes = [
   { path: '', component: HomeComponent, canActivate: [AuthGuard] },
@@ -22,6 +23,7 @@ const routes: Routes = [
   { path: 'viajes', component: ViajesComponent ,canActivate: [AuthGuard] },
   { path: 'balanza', component: BalanzaComponent ,canActivate: [AuthGuard] },
   { path: 'zkit', component: ZkitComponent, canActivate: [AuthGuard] },
+  { path: 'zkitStock', component: ZkitStockComponent, canActivate: [AuthGuard] },
   { path: 'zkitArmado/:id', component: ZkitArmadoComponent, canActivate: [AuthGuard] },
   // otherwise redirect to home
   { path: '**', redirectTo: '' }

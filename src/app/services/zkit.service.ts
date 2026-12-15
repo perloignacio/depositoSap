@@ -20,8 +20,16 @@ export class ZkitService {
     return this.http.get<Zkit[]>(this.endpoint + "productosFamilia?familia=" + familia);
   }
 
+  getProductosByFamiliasCentroAlmacen(familia: string,centro:string, almacen:string){
+    return this.http.get<Zkit[]>(this.endpoint + `productosFamilia?familia=${familia}&centro=${centro}&almacen=${almacen}`);
+  }
+
   generarMovimientoZkit(productos: any[], ){
     return this.http.post<any>(this.endpoint + "nuevo_movimiento", productos);
+  }
+
+  generarMovimientoZkitHijos(productos: any[], ){
+    return this.http.post<any>(this.endpoint + "nuevo_movimiento_hijos", productos);
   }
 
 }
